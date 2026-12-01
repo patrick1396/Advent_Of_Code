@@ -2,7 +2,6 @@
 
 import argparse
 import numpy as np
-import statistics as st
 
 #Routine to read in info from file for Advent of Code 2022
 
@@ -11,9 +10,6 @@ import statistics as st
 #patrick.williams.1396@gmail.com
 #30/11/2022
 
-def remove_item(in_list,item):
-    return_list = [i for i in in_list if i != item]
-    return(return_list)
 
 def main():
     #Read in the command line arguments
@@ -30,25 +26,30 @@ def main():
 
     #Open input file
     f = open(filename)
-    id_list = []
+    id_list = {}
     
     #Loops and reads in input line by line, lines read in as strings and include a new line at the end
     for i in range(0,num_lines):
-        input = f.readline().split("\n")[0]
-        id_list.append(int(input))
+        input = int(f.readline().split("\n")[0])
+
+        if(input in id_list):
+            id_list[input] += 1
+        else:
+            id_list[input] = 1
 
     #Close file
     f.close()
 
-    reduced_list = id_list.copy()
-    id_check = 1
-    for i in range(0,3):
-        item = st.mode(reduced_list)
-        id_check *= item
-        reduced_list = remove_item(reduced_list, item)
-        
-    print(id_check)
-
+    id_list = {k: v for k, v in sorted(id_list.items(), key=lambda item: item[1])}
+    
+    mode_list = np.array(list(id_list.keys())[len(id_list)-3:])
+    mode_prod = np.prod(mode_list)
+    
+    anti_list = np.array(list(id_list.keys())[:3])
+    anti_prod = np.prod(anti_list)
+    
+    print(f"Product of the 3 most common ids is {mode_prod}")
+    print(f"Product of the 3 least common ids is {anti_prod}")
     
 if __name__ == '__main__':
     main()
